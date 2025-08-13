@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  games     Game[]
+
+  @@map("users")
+}
+
+model Game {
+  id        String   @id @default(cuid())
+  name      String
+  maxPoints Int      @default(500)
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  players   Player[]
+  rounds    Round[]
+
+  @@map("games")
+}
+
+model Player {
+  id     String @id @default(cuid())
+  name   String
+  score  Int    @default(0)
+  gameId String
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  roundsWon Round[]
+
+  @@map("players")
+}
+
+model Round {
+  id        String   @id @default(cuid())
+  roundNumber Int
+  winnerId   String
+  points     Int
+  gameId     String
+  game       Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  winner     Player  @relation(fields: [winnerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@map("rounds")
+} 

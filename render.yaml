@@ -1,0 +1,28 @@
+services:
+  # Backend API
+  - type: web
+    name: uno-scorekeeping-api
+    env: node
+    plan: free
+    buildCommand: cd server && npm install && npm run build
+    startCommand: cd server && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        value: https://uno-scorekeeping-app.onrender.com
+
+  # Frontend Web App
+  - type: web
+    name: uno-scorekeeping-app
+    env: static
+    plan: free
+    buildCommand: cd client && npm install && npm run build
+    staticPublishPath: client/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://uno-scorekeeping-api.onrender.com 
